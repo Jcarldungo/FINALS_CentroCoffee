@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management - Centro Admin</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-container">
+            <img src="../images/centro-logo.png" alt="Logo">
+            <h1>ADMIN DASHBOARD</h1>
+        </div>
+       <nav class="main-nav">
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/products">Menu Management</a>
+    <a href="/admin/orders">Orders</a>
+    <a href="/admin/categories">Categories</a>
+    <a href="/admin/inquiries">Customer Inquiries</a> 
+</nav>
+    </header>
+
+    <main class="content-wrapper">
+        <div class="page-header">
+            <h2>ORDER MANAGEMENT</h2>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER ID</th>
+                        <th>CUSTOMER</th>
+                        <th>TOTAL</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="order-details-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-title">Order Summary</h2>
+            <div id="modal-body"></div>
+            <div class="modal-actions">
+                <label for="status-update">Update Status:</label>
+                <select id="status-update">
+                    <option value="Pending">Pending</option>
+                    <option value="Preparing">Preparing</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+                <button id="update-status-btn" class="btn-submit">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tableBody = document.getElementById('orders-table-body');
+            const modal = document.getElementById('order-details-modal');
+            const closeBtn = modal.querySelector('.close-button');
+            const modalBody = document.getElementById('modal-body');
+            const statusSelect = document.getElementById('status-update');
+            const updateBtn = document.getElementById('update-status-btn');
+            let currentOrderId = null;
+
+            const apiBase = '/api/orders';
+
+            const fetchOrders = async () => {
+                const response = await fetch(apiBase);
+                const orders = await response.json();
+                tableBody.innerHTML = '';
+                orders.forEach(order => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${order._id.slice(-6).toUpperCase()}</td>
+                        <td>${order.user ? order.user.username : 'Guest'}</td>
+                        <td>₱${order.totalPrice}</td>
+                        <td><span class="status ${order.status.toLowerCase()}">${order.status}</span></td>
+                        <td>
+                            <button class="btn-view" data-order='${JSON.stringify(order)}'>VIEW</button>
+                            <button class="btn-delete" data-id="${order._id}">DELETE</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            };
+
+            const openModal = (order) => {
+                currentOrderId = order._id;
+                modalBody.innerHTML = `
+                    <p><strong>Order ID:</strong> ${order._id}</p>
+                    <p><strong>Customer:</strong> ${order.user ? order.user.fullName : 'Guest'}</p>
+                    <p><strong>Total:</strong> ₱${order.totalPrice}</p>
+                    <hr>
+                    <h4>Items Ordered:</h4>
+                    <ul>
+                        ${order.items.map(item => `<li>${item.quantity}x ${item.productId ? item.productId.name : 'Item not found'}</li>`).join('')}
+                    </ul>
+                `;
+                statusSelect.value = order.status;
+                modal.style.display = 'flex';
+            };
+
+            const closeModal = () => {
+                modal.style.display = 'none';
+            };
+
+            closeBtn.onclick = closeModal;
+            window.onclick = (e) => {
+                if (e.target == modal) closeModal();
+            };
+            
+            updateBtn.addEventListener('click', async () => {
+                if (!currentOrderId) return;
+                await fetch(`${apiBase}/${currentOrderId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: statusSelect.value }),
+                });
+                closeModal();
+                fetchOrders();
+            });
+
+            tableBody.addEventListener('click', (e) => {
+                const target = e.target;
+                if (target.classList.contains('btn-view')) {
+                    const orderData = JSON.parse(target.dataset.order);
+                    openModal(orderData);
+                }
+                if (target.classList.contains('btn-delete')) {
+                    if (confirm('Are you sure?')) {
+                        fetch(`/api/orders/${target.dataset.id}`, { method: 'DELETE' }).then(fetchOrders);
+                    }
+                }
+            });
+
+            fetchOrders();
+        });
+    </script>
+</body>
+</html>

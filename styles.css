@@ -1,0 +1,182 @@
+/* === CENTRO CAFÉ THEME V2 - FULL === */
+
+:root {
+    --primary-color: #d62828;
+    --primary-dark: #a31d1d;
+    --text-dark: #333;
+    --text-light: #666;
+    --border-light: #eee;
+    --background-soft: #fffdf9;
+    --shadow-light: rgba(0, 0, 0, 0.05);
+    --shadow-medium: rgba(0, 0, 0, 0.1);
+    --font-primary: 'Segoe UI', sans-serif;
+}
+
+body {
+    font-family: var(--font-primary);
+    margin: 0;
+    padding: 0;
+    line-height: 1.7;
+    color: var(--text-dark);
+    background: var(--background-soft);
+}
+
+h1, h2, h3 {
+    line-height: 1.3;
+}
+
+h2 {
+    color: var(--primary-color);
+    font-size: 2.2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+/* --- Navigation --- */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: #fff;
+    box-shadow: 0 4px 15px var(--shadow-light);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo {
+    height: 40px;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.nav-actions, .auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.auth-btn {
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+}
+.auth-btn.signup {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+.auth-btn:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #fff;
+}
+
+/* --- Hero Section --- */
+.hero {
+    background: url('images/cafe-bg.jpeg') no-repeat center center/cover;
+    color: white;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+}
+
+/* --- Menu Page Styles --- */
+.menu-container {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+.menu-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    box-shadow: 0 4px 15px var(--shadow-light);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px var(--shadow-medium);
+}
+.menu-card-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+.menu-card-body {
+    padding: 1.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.menu-card-body h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.3rem;
+}
+.menu-card-body p {
+    flex-grow: 1;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+}
+.price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+.stars {
+    color: #f39c12;
+    margin-bottom: 1rem;
+}
+.btn-order {
+    background-color: var(--text-dark);
+    color: #fff;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+.btn-order:hover {
+    background-color: var(--primary-color);
+}
+
+/* --- Footer --- */
+footer {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    background: #f8f8f8;
+    margin-top: 4rem;
+    font-size: 0.9rem;
+    color: #666;
+    border-top: 1px solid var(--border-light);
+}

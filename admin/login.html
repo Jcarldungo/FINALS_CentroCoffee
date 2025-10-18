@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Centro Café</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <img src="../images/centro-logo.png" alt="Logo" class="login-logo">
+        <h2>Centro Café Admin Panel</h2>
+        <p>Please sign in to continue.</p>
+        <form id="adminLoginForm" action="/admin/login" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+    <script>
+        // Frontend-only: Redirect on submit to simulate a successful login
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // In a real application, you'd send this to a backend for verification.
+            // For this template, we'll just redirect to the dashboard.
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Management - Centro Admin</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-container">
+            <img src="../images/centro-logo.png" alt="Logo">
+            <h1>ADMIN DASHBOARD</h1>
+        </div>
+        <nav class="main-nav">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/products" class="active">Menu Management</a>
+            <a href="/admin/orders">Orders</a>
+            <a href="/admin/categories">Categories</a>
+            <a href="/admin/inquiries">Customer Inquiries</a>
+           
+        </nav>
+    </header>
+
+    <main class="content-wrapper">
+        <div class="page-header">
+            <h2>MENU MANAGEMENT</h2>
+            <button class="btn-add-new">+ Add New Menu Item</button>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>IMAGE</th>
+                        <th>NAME</th>
+                        <th>CATEGORY</th>
+                        <th>PRICE</th>
+                        <th>RATING COUNT</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="products-table-body"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="add-product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Add New Menu Item</h2>
+            <form id="add-product-form">
+                <label>Product Name:</label><input type="text" id="name" required>
+                <label>Price:</label><input type="number" id="price" required>
+                <label>Category:</label><select id="category" required></select>
+                <label>Product Image:</label><input type="file" id="image" required>
+                <button type="submit" class="btn-submit">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Edit Menu Item</h2>
+            <form id="edit-product-form">
+                <input type="hidden" id="edit-id">
+                <label>Product Name:</label><input type="text" id="edit-name" required>
+                <label>Price:</label><input type="number" id="edit-price" required>
+                <label>Category:</label><select id="edit-category" required></select>
+                <button type="submit" class="btn-submit">Update Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tableBody = document.getElementById('products-table-body');
+            const addModal = document.getElementById('add-product-modal');
+            const addBtn = document.querySelector('.btn-add-new');
+            const addForm = document.getElementById('add-product-form');
+            const categorySelect = document.getElementById('category');
+            const editModal = document.getElementById('edit-product-modal');
+            const editForm = document.getElementById('edit-product-form');
+            const editCategorySelect = document.getElementById('edit-category');
+
+            const apiBase = '/api';
+
+            const fetchProducts = async () => {
+                const response = await fetch(`${apiBase}/products`);
+                const products = await response.json();
+                tableBody.innerHTML = '';
+                products.forEach(product => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><img src="${product.imageUrl}" alt="${product.name}" class="product-thumb"></td>
+                        <td>${product.name}</td>
+                        <td>${product.category ? product.category.name : 'N/A'}</td>
+                        <td>${product.price}</td>
+                        <td>${product.ratings ? product.ratings.length : 0}</td>
+                        <td>
+                            <button class="btn-edit" data-id="${product._id}">EDIT</button>
+                            <button class="btn-delete" data-id="${product._id}">DELETE</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            };
+
+            const populateCategories = async (selectElement) => {
+                const response = await fetch(`${apiBase}/categories`);
+                const categories = await response.json();
+                selectElement.innerHTML = '<option value="">-- Select --</option>';
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat._id;
+                    option.textContent = cat.name;
+                    selectElement.appendChild(option);
+                });
+            };
+
+            addBtn.onclick = () => {
+                populateCategories(categorySelect);
+                addModal.style.display = 'flex';
+            };
+
+            [addModal, editModal].forEach(modal => {
+                modal.querySelector('.close-button').onclick = () => modal.style.display = 'none';
+            });
+
+            addForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const imageFile = addForm.querySelector('#image').files[0];
+                const uploadFormData = new FormData();
+                uploadFormData.append('image', imageFile);
+                const uploadRes = await fetch(`${apiBase}/upload`, { method: 'POST', body: uploadFormData });
+                const { filePath } = await uploadRes.json();
+
+                const productData = {
+                    name: addForm.querySelector('#name').value,
+                    price: addForm.querySelector('#price').value,
+                    category: categorySelect.value,
+                    imageUrl: filePath,
+                };
+                await fetch(`${apiBase}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(productData),
+                });
+                addModal.style.display = 'none';
+                fetchProducts();
+            });
+
+            editForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = editForm.querySelector('#edit-id').value;
+                const productData = {
+                    name: editForm.querySelector('#edit-name').value,
+                    price: editForm.querySelector('#edit-price').value,
+                    category: editCategorySelect.value,
+                };
+                await fetch(`${apiBase}/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(productData),
+                });
+                editModal.style.display = 'none';
+                fetchProducts();
+            });
+
+            tableBody.addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                if (e.target.classList.contains('btn-delete')) {
+                    if (confirm('Are you sure?')) {
+                        await fetch(`${apiBase}/products/${id}`, { method: 'DELETE' });
+                        fetchProducts();
+                    }
+                }
+                if (e.target.classList.contains('btn-edit')) {
+                    const res = await fetch(`${apiBase}/products/${id}`);
+                    const product = await res.json();
+                    await populateCategories(editCategorySelect);
+                    
+                    editForm.querySelector('#edit-id').value = product._id;
+                    editForm.querySelector('#edit-name').value = product.name;
+                    editForm.querySelector('#edit-price').value = product.price;
+                    editCategorySelect.value = product.category._id;
+                    
+                    editModal.style.display = 'flex';
+                }
+            });
+            
+            fetchProducts();
+        });
+    </script>
+</body>
+</html>

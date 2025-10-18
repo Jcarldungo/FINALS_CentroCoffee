@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Inquiries - Centro Admin</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-container">
+            <img src="../images/centro-logo.png" alt="Logo">
+            <h1>ADMIN DASHBOARD</h1>
+        </div>
+        <nav class="main-nav">
+            <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/products">Menu Management</a>
+    <a href="/admin/orders">Orders</a>
+    <a href="/admin/categories">Categories</a>
+    <a href="/admin/inquiries">Customer Inquiries</a> 
+        </nav>
+    </header>
+    <main class="content-wrapper">
+        <div class="page-header"><h2>CUSTOMER INQUIRIES</h2></div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>NAME</th>
+                        <th>EMAIL</th>
+                        <th>MESSAGE</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="inquiries-table-body"></tbody>
+            </table>
+        </div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tableBody = document.getElementById('inquiries-table-body');
+            const fetchInquiries = async () => {
+                const response = await fetch('/api/inquiries');
+                const inquiries = await response.json();
+                tableBody.innerHTML = '';
+                inquiries.forEach(inquiry => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${inquiry.name}</td>
+                        <td>${inquiry.email}</td>
+                        <td>${inquiry.message}</td>
+                        <td><button class="btn-delete" data-id="${inquiry._id}">DELETE</button></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            };
+
+            tableBody.addEventListener('click', async (e) => {
+                if (e.target.classList.contains('btn-delete')) {
+                    if (confirm('Are you sure?')) {
+                        await fetch(`/api/inquiries/${e.target.dataset.id}`, { method: 'DELETE' });
+                        fetchInquiries();
+                    }
+                }
+            });
+            fetchInquiries();
+        });
+    </script>
+</body>
+</html>
